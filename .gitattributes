@@ -1,0 +1,2 @@
+# Tutorial files must keep their exact bytes (CRLF line endings), or their hashes change.
+video-tutorial-examples/** -text
