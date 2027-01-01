@@ -5,7 +5,7 @@ without revealing anything about the files. Later, whenever *you* choose,
 reveal files **one at a time, or all at once** (your choice), and anyone can
 check that each one was part of that original hash.
 
-📺 **Video:** VIDEO-LINK-TBD
+📺 Video: [Share a SHA-256 Hash Now, Reveal the File Later | Selective Disclosure](https://www.youtube.com/watch?v=N0CXSl-v5uM)
 
 - One small Python script: `sdhasher.py`
 - Nothing to install: it uses only Python's built-in libraries
@@ -48,7 +48,7 @@ uses a new random secret (see below).
 
 | File | What it is | Who sees it |
 |------|------------|-------------|
-| `hashset_hash.txt` | The one hash that stands for everything. | **Share it now**, anywhere you like. |
+| `hashset_hash.txt` | The one hash that stands for everything (the video calls it the **root hash**). | **Share it now**, anywhere you like. |
 | `hash_list.txt` | One hash per line. Its SHA-256 *is* the hashset_hash. | Share when you're ready. It reveals how many lines there are, nothing more. |
 | `details_list.txt` | One detail line per entry, plus your seed. | **Keep private** and backed up. You reveal lines from it, a few or all, when you choose. |
 
@@ -141,8 +141,8 @@ More options:
 
 ## What this does and doesn't show
 
-**It does show** that whoever shared the hash had these exact files, with these
-exact contents and names, by the time the hash was shared. Once the hash is out,
+**It does show** that someone had these exact files, with these exact contents
+and names, by the time the hash was shared. Once the hash is out,
 no one can swap, add, remove or reorder anything without the hashes no longer
 matching.
 
@@ -150,10 +150,55 @@ matching.
 
 - **When.** The date comes from *where* the hash was shared, such as a dated
   email, a bank record or a public post. It doesn't come from the hash.
-- **Who created the files.** That depends on the context: who shared the hash,
+- **Who had or created the files.** That depends on the context: who shared the hash,
   what the files say, and when.
 - **The real modified time.** The time in each line is whatever the computer
   reported. It's recorded, not proven.
+
+## Following along with the video
+
+The `video-tutorial-examples` folder has the finished files for each step, so
+you can compare them with yours:
+
+| Folder | What it shows |
+|--------|---------------|
+| `01-starting-files` | Three one-letter files and a hash list made by hand |
+| `02-swap-lines` | Two lines of the list swapped |
+| `03-delete-line` | One line removed |
+| `04-add-line` | A fourth file added |
+| `05-change-one-character` | `b` changed to `B` in `file2.txt` |
+| `06-rename-file-in-list` | A file renamed in the list (an extra, not in the video) |
+| `07-sdhasher-hashset` | The files used with `sdhasher.py`, and the expected results |
+
+Each change gives the list a completely different hash. To see it, run
+`Get-FileHash .\hash_list_manual.txt` in PowerShell in folders 01 to 06.
+
+### Get the same hashes as the video
+
+sdhasher records each file's modified time, and a git clone gives files new
+times. To match the video, set the times first. In Windows PowerShell, starting
+in the `sdhasher` folder:
+
+```
+cd video-tutorial-examples\07-sdhasher-hashset
+py ..\..\set-tutorial-07-file-times.py
+py ..\..\sdhasher.py create .\my-files\ -o .\hashset --seed 0
+```
+
+The `hashset_hash` should be:
+
+```
+d725d9fbf180dc24fa59fb55bd5410eedc2c52851e1d074f40ac723c636ff28e
+```
+
+If yours is different, compare your `hashset` folder with `hashset-expected`.
+
+> **Use `--seed 0` only for this tutorial.** Anyone can guess it, so it protects
+> nothing. For real files, leave `--seed` out and sdhasher creates a strong
+> random seed for you.
+
+If you type the files yourself: `file1.txt`, `file2.txt` and `file3.txt` hold one
+letter each, with no Enter after it. `hash_list_manual.txt` does end with Enter.
 
 ## Small details
 
@@ -162,6 +207,8 @@ matching.
   including the last line, on every operating system. One missing line break
   gives a completely different hash.
 - Files and folders whose names start with `.` are skipped.
+- `.gitattributes` tells git to leave the tutorial files' line breaks alone, so
+  their hashes stay the same on every computer.
 
 ## License
 
