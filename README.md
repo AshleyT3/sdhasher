@@ -123,14 +123,22 @@ Files mismatched:     0
 Total lines:          1
 Lines matched:        1
 Lines mismatched:     0
+
+RESULT: [OK] Success! It all checks out.
+  Detail line:    [OK] unchanged, and part of this hash list
+  Physical file:  [OK] my-files\file2.txt is an exact match
 ```
+
+The `RESULT` at the bottom sums it up in plain English. (It was added after the
+video was recorded. Everything above it is the same as in the video.)
 
 What it checks:
 
 - The `hash_list.txt` hash shown at the top matches the hash that was shared.
 - The line's own hash is correct: nothing in the line was changed.
 - That hash is in `hash_list.txt`, so the line was part of the original set.
-- With `--file`: the file's SHA-256 matches the one in the line.
+- With `--file`: the file's SHA-256 matches the one in the line. Without
+  `--file`, the result says the physical file was not checked.
 
 More options:
 

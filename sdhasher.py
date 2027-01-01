@@ -146,6 +146,7 @@ def verify(args):
     files = []  # one entry per file: [all its lines matched?, number of lines]
     prev_key = None
     lines_matched = 0
+    lines_good = 0  # like lines_matched, but without the --file check
     for n, (file_details_hash, file_details) in enumerate(lines, 1):
         parts = file_details.split(" ", 3)  # secret, time, content hash, path
         checks = [
@@ -154,6 +155,7 @@ def verify(args):
             (file_details_hash in listed,
              "file_details_hash is in the hash list"),
         ]
+        lines_good += all(passed for passed, _ in checks)
         if args.file:
             checks.append((len(parts) == 4 and sha256_file(args.file) == parts[2].lower(),
                            f"SHA-256 of {args.file} matches the line's content hash"))
@@ -184,7 +186,46 @@ def verify(args):
     print(f"Total lines:          {total_lines:>{w}}")
     print(f"Lines matched:        {lines_matched:>{w}}")
     print(f"Lines mismatched:     {total_lines - lines_matched:>{w}}")
+    print_result(total_lines, lines_good, lines_matched, args.file)
     return 0 if lines_matched == total_lines else 1
+
+
+def print_result(total_lines, lines_good, lines_matched, file):
+    """Say in plain English what was checked and how it went (ASCII only)."""
+    line_ok = lines_good == total_lines
+    all_ok = lines_matched == total_lines
+
+    if all_ok:
+        result = "[OK] Success! It all checks out." if file else "[OK] Success! It checks out."
+    elif line_ok:
+        result = "[FAIL] The detail line is good, but the file is different."
+    elif total_lines == 1:
+        result = "[FAIL] The detail line doesn't check out."
+    else:
+        result = f"[FAIL] {total_lines - lines_good} of {total_lines} detail lines don't check out."
+
+    if total_lines == 1:
+        label = "Detail line:   "
+        good, bad = "unchanged, and part of this hash list", "changed, or not part of this hash list (see above)"
+    else:
+        label = "Detail lines:  "
+        good = f"all {total_lines} are unchanged, and part of this hash list"
+        bad = f"{total_lines - lines_good} changed, or not part of this hash list (see above)"
+
+    if not file and total_lines == 1:
+        file_status = "[not checked] to check the file too, add --file and its path"
+    elif not file:
+        file_status = "[not checked] to check a file, verify its line by itself with --file"
+    elif not line_ok:
+        file_status = "[not confirmed] the detail line has to check out first"
+    elif all_ok:
+        file_status = f"[OK] {file} is an exact match"
+    else:
+        file_status = f"[FAIL] {file} is not the file this line describes"
+
+    print(f"\nRESULT: {result}")
+    print(f"  {label} {'[OK] ' + good if line_ok else '[FAIL] ' + bad}")
+    print(f"  Physical file:  {file_status}")
 
 
 def main():
